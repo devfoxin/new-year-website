@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Year Moment</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    background: radial-gradient(circle at top, #121212, #000);
+    color: #e6c75a;
+    font-family: 'Montserrat', sans-serif;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+/* Grain texture */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("https://www.transparenttextures.com/patterns/black-paper.png");
+    opacity: 0.22;
+    pointer-events: none;
+}
+
+.container {
+    z-index: 2;
+    padding: 24px;
+    max-width: 90%;
+}
+
+/* MAIN TEXT */
+.main-text {
+    font-family: 'Cinzel', serif;
+    font-size: 2.6rem;
+    letter-spacing: 4px;
+    margin-bottom: 18px;
+    text-shadow:
+        0 0 18px rgba(230,199,90,0.35),
+        0 0 35px rgba(230,199,90,0.15);
+}
+
+/* Message */
+.message {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    max-width: 450px;
+    margin: 0 auto 26px;
+    opacity: 0.92;
+}
+
+/* Countdown */
+.countdown {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    margin-bottom: 26px;
+}
+
+.box {
+    padding: 14px 18px;
+    border: 2px solid #e6c75a;
+    border-radius: 12px;
+    text-align: center;
+    background: rgba(230,199,90,0.05);
+    box-shadow: 0 0 10px rgba(230,199,90,0.6), 0 0 20px rgba(230,199,90,0.3);
+    transition: transform 0.2s;
+}
+.box:hover {
+    transform: scale(1.05);
+}
+
+.box span {
+    font-size: 1.35rem;
+    display: block;
+    font-weight: 500;
+}
+
+.box small {
+    font-size: 0.65rem;
+    letter-spacing: 1.2px;
+    opacity: 0.7;
+}
+
+/* Highlighted Name */
+.name {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 20px;
+    border: 1.4px solid rgba(230,199,90,0.7);
+    background: rgba(230,199,90,0.08);
+    font-size: 0.75rem;
+    letter-spacing: 2.5px;
+    font-weight: 500;
+}
+
+/* Canvas */
+canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+}
+
+@media(max-width: 480px) {
+    .main-text {
+        font-size: 2rem;
+        letter-spacing: 3px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div class="container">
+
+    <!-- MAIN TRANSITION TEXT -->
+    <div class="main-text" id="mainText">
+        Ending Soon · 2025
+    </div>
+
+    <div class="message" id="messageText">
+        ✨ As the clock strikes midnight, may 2026 bring you endless joy, new adventures, and moments that make your heart smile. Leave behind what no longer serves you, embrace every opportunity, and step into the new year with hope and courage. 🌙💫
+    </div>
+
+    <div class="countdown">
+        <div class="box"><span id="days">0</span><small>DAYS</small></div>
+        <div class="box"><span id="hours">0</span><small>HRS</small></div>
+        <div class="box"><span id="minutes">0</span><small>MIN</small></div>
+        <div class="box"><span id="seconds">0</span><small>SEC</small></div>
+    </div>
+
+    <div class="name">DEB MONDAL</div>
+
+</div>
+
+<script>
+/* ===== COUNTDOWN + TEXT SWITCH ===== */
+const newYear = new Date("January 1, 2026 00:00:00").getTime();
+const mainText = document.getElementById("mainText");
+const messageText = document.getElementById("messageText");
+const days = document.getElementById("days");
+const hours = document.getElementById("hours");
+const minutes = document.getElementById("minutes");
+const seconds = document.getElementById("seconds");
+
+let switched = false;
+
+setInterval(() => {
+    const diff = newYear - Date.now();
+
+    if (diff <= 0 && !switched) {
+        switched = true;
+        mainText.innerText = "Welcome Your Prime · 2026";
+        mainText.style.textShadow =
+            "0 0 25px rgba(230,199,90,0.6), 0 0 45px rgba(230,199,90,0.3)";
+    }
+
+    if (diff > 0) {
+        days.innerText = Math.floor(diff / 86400000);
+        hours.innerText = Math.floor(diff / 3600000) % 24;
+        minutes.innerText = Math.floor(diff / 60000) % 60;
+        seconds.innerText = Math.floor(diff / 1000) % 60;
+    } else {
+        [days,hours,minutes,seconds].forEach(el => el.innerText = 0);
+    }
+}, 1000);
+
+/* ===== GOLD PARTICLES ===== */
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+let particles = Array.from({length: 90}, () => ({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    r: Math.random()*1.4 + 0.6,
+    d: Math.random()*0.4 + 0.2
+}));
+
+function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle = "rgba(230,199,90,0.8)";
+        ctx.fill();
+        p.y += p.d;
+        if (p.y > canvas.height) p.y = 0;
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+/* ===== RESIZE CANVAS ===== */
+window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
